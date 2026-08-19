@@ -691,37 +691,159 @@ const researchDecisionBrief = (project) => {
 
 function renderDecisionBrief(project) {
   const brief = researchDecisionBrief(project);
-  element("decision-brief").className = `decision-brief ${brief.tone}`;
+  element("decision-brief").className = `decision-brief compact ${brief.tone}`;
+  const extras = [
+    brief.candidateContract
+      ? `<p><b>Candidate panel</b> · base ${escapeHtml(brief.candidateContract.data.baseInterval ?? "unspecified")} · completed context ${escapeHtml(brief.candidateContract.data.featureIntervals.join(", ") || "none")} · roles ${escapeHtml(brief.candidateContract.components.roles.join(", "))}</p><p><b>Observation semantics</b> · ${escapeHtml(brief.candidateContract.data.observationSemantics.timestampMeaning)} · ${escapeHtml(brief.candidateContract.data.observationSemantics.panelShape)} · ${escapeHtml(brief.candidateContract.data.observationSemantics.targetClock)}</p><p>${escapeHtml(brief.candidateContract.data.observationSemantics.contextVisibility)}</p><p>${escapeHtml(brief.candidateContract.data.availabilityRule)}</p>`
+      : "",
+    brief.latestExperiment
+      ? `<p><b>Latest trial</b> · ${escapeHtml(brief.latestExperiment.id)} · ${escapeHtml(brief.latestExperiment.verdict)} · Run ${escapeHtml(brief.latestExperiment.runId)} · ${brief.latestExperiment.candidateCheck ? `Check ${escapeHtml(brief.latestExperiment.candidateCheck.id)} (${escapeHtml(brief.latestExperiment.candidateCheck.status)})` : "Check unavailable"}</p>`
+      : "",
+    brief.factorSplitContrast
+      ? `<p><b>Material train/validation contrast</b> · h${brief.factorSplitContrast.primaryForwardBars} train ${metric(brief.factorSplitContrast.trainMeanRankIc)} → validation ${metric(brief.factorSplitContrast.validationMeanRankIc)} · |gap| ${metric(brief.factorSplitContrast.absoluteGap)} ≥ ${metric(brief.factorSplitContrast.visibilityThreshold)} visibility threshold · validation still selects</p>`
+      : "",
+  ].join("");
   element("decision-brief").innerHTML = `
     <header>
       <small>Current research decision</small>
       <span class="decision-status">${escapeHtml(brief.label)}</span>
     </header>
     <h2>${escapeHtml(brief.title)}</h2>
-    <p>${escapeHtml(brief.detail)}</p>
-    ${
-      brief.candidateContract
-        ? `<p><b>Candidate panel</b> · base ${escapeHtml(brief.candidateContract.data.baseInterval ?? "unspecified")} · completed context ${escapeHtml(brief.candidateContract.data.featureIntervals.join(", ") || "none")} · roles ${escapeHtml(brief.candidateContract.components.roles.join(", "))}</p><p><b>Observation semantics</b> · ${escapeHtml(brief.candidateContract.data.observationSemantics.timestampMeaning)} · ${escapeHtml(brief.candidateContract.data.observationSemantics.panelShape)} · ${escapeHtml(brief.candidateContract.data.observationSemantics.targetClock)}</p><p>${escapeHtml(brief.candidateContract.data.observationSemantics.contextVisibility)}</p><p>${escapeHtml(brief.candidateContract.data.availabilityRule)}</p>`
-        : ""
-    }
-    ${
-      brief.latestExperiment
-        ? `<p><b>Latest trial</b> · ${escapeHtml(brief.latestExperiment.id)} · ${escapeHtml(brief.latestExperiment.verdict)} · Run ${escapeHtml(brief.latestExperiment.runId)} · ${brief.latestExperiment.candidateCheck ? `Check ${escapeHtml(brief.latestExperiment.candidateCheck.id)} (${escapeHtml(brief.latestExperiment.candidateCheck.status)})` : "Check unavailable"}</p>`
-        : ""
-    }
-    ${
-      brief.factorSplitContrast
-        ? `<p><b>Material train/validation contrast</b> · h${brief.factorSplitContrast.primaryForwardBars} train ${metric(brief.factorSplitContrast.trainMeanRankIc)} → validation ${metric(brief.factorSplitContrast.validationMeanRankIc)} · |gap| ${metric(brief.factorSplitContrast.absoluteGap)} ≥ ${metric(brief.factorSplitContrast.visibilityThreshold)} visibility threshold · validation still selects</p>`
-        : ""
-    }
-    <footer>
-      <span>
-        <small>Next investigation</small>
-        <b>${escapeHtml(brief.next)}</b>
-      </span>
+    <p>${escapeHtml(brief.next)}</p>
+    <details class="decision-contract">
+      <summary>Agent contract</summary>
+      <p>${escapeHtml(brief.detail)}</p>
+      ${extras}
       <code>${escapeHtml(brief.origin)} · ${escapeHtml(brief.boundary)}${brief.workBriefHash ? ` · ${escapeHtml(shortHash(brief.workBriefHash))}` : ""}</code>
-    </footer>`;
+    </details>`;
 }
+
+const uiLocale = () =>
+  String(navigator.language || "en").toLowerCase().startsWith("zh")
+    ? "zh"
+    : "en";
+
+function renderTeachingChip(project) {
+  const chip = element("teaching-chip");
+  const teaching = project?.id === "sample-research-desk";
+  chip.hidden = !teaching;
+  chip.textContent =
+    uiLocale() === "zh" ? "教学夹具" : "TEACHING FIXTURE";
+}
+
+function renderHumanSpine(project) {
+  const root = element("human-spine");
+  if (!project) {
+    root.innerHTML = "";
+    return;
+  }
+  const program = project.researchProgramStatus;
+  const readouts = Object.fromEntries(
+    (program?.lanes ?? []).map((lane) => {
+      const readout = laneReadout(project, lane);
+      return [readout.kind, readout];
+    }),
+  );
+  const factor = readouts.factor;
+  const portfolio = readouts.portfolio;
+  const zh = uiLocale() === "zh";
+  const teaching = project.id === "sample-research-desk";
+  const factorText = factor?.display ?? "—";
+  const sharpeText = portfolio?.display ?? "—";
+  const blocked =
+    Number(factor?.value) < 0 ||
+    (typeof factor?.verdict === "string" &&
+      factor.verdict.includes("ABSENT"));
+  const rows = zh
+    ? [
+        [
+          "决策",
+          teaching
+            ? blocked
+              ? "不要据此配置。这是锁死的教学结果，不是委托。"
+              : "教学仓：只作决策支持，不成交。"
+            : blocked
+              ? "不要据此配置。因子没有边。"
+              : "只作决策支持，不成交。",
+        ],
+        [
+          "策略",
+          `验证净 Sharpe ${sharpeText}。策略不能粉饰因子。`,
+        ],
+        [
+          "因子",
+          `验证 rank IC ${factorText}。负值必须露在标题，不得用 Run 数遮挡。`,
+        ],
+      ]
+    : [
+        [
+          "Decision",
+          teaching
+            ? blocked
+              ? "Do not allocate from this desk. Locked teaching result, not a mandate."
+              : "Teaching desk only. Decision support, no trade."
+            : blocked
+              ? "Do not allocate. The factor has no edge."
+              : "Decision support only. No order authority.",
+        ],
+        [
+          "Strategy",
+          `Validation net Sharpe ${sharpeText}. Implementation does not rescue the factor.`,
+        ],
+        [
+          "Factor",
+          `Validation rank IC ${factorText}. A negative headline stays visible; run counts cannot cover it.`,
+        ],
+      ];
+  root.innerHTML = rows
+    .map(
+      ([label, text]) =>
+        `<li><small>${escapeHtml(label)}</small><span>${escapeHtml(text)}</span></li>`,
+    )
+    .join("");
+}
+
+function renderHeroChart(project) {
+  const host = element("hero-chart");
+  const title = element("hero-chart-title");
+  const note = element("hero-chart-note");
+  if (!project) {
+    host.innerHTML = "";
+    return;
+  }
+  const kind = laneKind(projectFocusLane(project));
+  const portfolioChart = element("portfolio-chart");
+  const factorChart = element("factor-chart");
+  if (
+    kind === "portfolio" &&
+    project.portfolioExplorer &&
+    portfolioChart?.innerHTML &&
+    !portfolioChart.querySelector(".empty-panel")
+  ) {
+    title.textContent = element("portfolio-chart-title")?.textContent ?? "Growth & drawdown";
+    note.textContent = element("portfolio-chart-note")?.textContent ?? "";
+    host.innerHTML = portfolioChart.innerHTML;
+    return;
+  }
+  if (
+    project.factorExplorer &&
+    factorChart?.innerHTML &&
+    !factorChart.querySelector(".empty-panel")
+  ) {
+    title.textContent = element("factor-chart-title")?.textContent ?? "Rank & Pearson IC path";
+    note.textContent = element("factor-chart-note")?.textContent ?? "";
+    host.innerHTML = factorChart.innerHTML;
+    return;
+  }
+  title.textContent = uiLocale() === "zh" ? "尚无已验证路径" : "No verified path";
+  note.textContent = "";
+  host.innerHTML = `<div class="empty-panel">${
+    uiLocale() === "zh"
+      ? "锁定 Run 的曲线会显示在这里。"
+      : "A locked Run path will appear here."
+  }</div>`;
+}
+
 
 function renderResearchAgenda(project) {
   const section = element("research-agenda");
@@ -1131,7 +1253,6 @@ function renderScoreboard(project) {
       (lane) => lane.currentRun && lane.latestRun?.status === "succeeded",
     ).length;
     const values = [
-      ["Current evidence", `${current}/${program.lanes.length}`, "immutable lane baselines", current === program.lanes.length ? "good" : "live"],
       [
         readouts.factor?.metric ?? "Factor evidence",
         readouts.factor?.display ?? "—",
@@ -1149,6 +1270,12 @@ function renderScoreboard(project) {
         readouts.rl?.display ?? "—",
         "validation value-add",
         readouts.rl?.tone ?? "",
+      ],
+      [
+        "Lane coverage",
+        `${current}/${program.lanes.length}`,
+        "immutable baselines",
+        "",
       ],
     ];
     element("scoreboard").innerHTML = values
@@ -3013,6 +3140,57 @@ function chartDateLabels(explorer, xScale, y) {
     .join("");
 }
 
+function episodeMarkTime(timestamp) {
+  if (!timestamp) {
+    return Number.NaN;
+  }
+  return String(timestamp).includes("T")
+    ? Date.parse(timestamp)
+    : chartTime(timestamp);
+}
+
+function renderEpisodeMarks(explorer, xScale, growthY, points) {
+  const episodes = explorer.positionLifecycle?.recentEpisodes ?? [];
+  if (!episodes.length) {
+    return "";
+  }
+  const firstTime = chartTime(points[0].timestamp);
+  const lastTime = chartTime(points.at(-1).timestamp);
+  const byTime = new Map(
+    points.map((point) => [episodeMarkTime(point.timestamp), point]),
+  );
+  const axisY = 199;
+  return episodes
+    .flatMap((episode) =>
+      ["entry", "exit"].map((kind) => {
+        const raw =
+          kind === "entry" ? episode.entryTimestamp : episode.exitTimestamp;
+        const time = episodeMarkTime(raw);
+        if (!Number.isFinite(time) || time < firstTime || time > lastTime) {
+          return "";
+        }
+        const point = byTime.get(time);
+        const x = xScale(time);
+        const onPath = point != null;
+        const y = onPath ? growthY(point.netGrowth) : axisY;
+        const triangle =
+          kind === "entry"
+            ? `M${x.toFixed(2)},${(y - 5).toFixed(2)} l4,8 h-8 z`
+            : `M${x.toFixed(2)},${(y + 5).toFixed(2)} l4,-8 h-8 z`;
+        const title = [
+          kind,
+          episode.asset,
+          episode.side,
+          episode.split,
+          raw,
+          onPath ? "on sampled path" : "time axis only",
+        ].join(" · ");
+        return `<path class="episode-mark ${kind}${onPath ? "" : " off-path"}" d="${triangle}"><title>${escapeHtml(title)}</title></path>`;
+      }),
+    )
+    .join("");
+}
+
 function renderPerformanceChart(explorer) {
   const points = explorer.path.points;
   const width = 760;
@@ -3048,7 +3226,7 @@ function renderPerformanceChart(explorer) {
   const drawdownArea = `${chartPath(points, (point) => point.drawdown, xScale, drawdownY)} L${xScale(lastTime).toFixed(2)},${drawdownTop} L${xScale(firstTime).toFixed(2)},${drawdownTop} Z`;
   return `
     <svg viewBox="0 0 ${width} 286" role="img"
-      aria-label="Net, gross, and benchmark growth with net drawdown">
+      aria-label="Net, gross, and benchmark growth with net drawdown and mechanical episode marks">
       ${splitBands(explorer, xScale, growthTop, 241)}
       <line class="chart-grid-line" x1="${left}" x2="${width - right}"
         y1="${growthY(1).toFixed(2)}" y2="${growthY(1).toFixed(2)}"></line>
@@ -3061,6 +3239,7 @@ function renderPerformanceChart(explorer) {
         y1="${drawdownTop}" y2="${drawdownTop}"></line>
       <path class="drawdown-area" d="${drawdownArea}"></path>
       <text class="chart-value-label adverse" x="4" y="${drawdownTop + drawdownHeight}">${signedPercent(drawdownMin)}</text>
+      ${renderEpisodeMarks(explorer, xScale, growthY, points)}
       ${chartDateLabels(explorer, xScale, 280)}
     </svg>
     <div class="chart-legend">
@@ -3068,7 +3247,9 @@ function renderPerformanceChart(explorer) {
       <span><i class="gross"></i>Gross growth</span>
       <span><i class="benchmark"></i>Benchmark</span>
       <span><i class="drawdown"></i>Net drawdown</span>
-      <span class="chart-role">validation = selection · test = visible audit</span>
+      <span><i class="episode-entry"></i>Episode entry</span>
+      <span><i class="episode-exit"></i>Episode exit</span>
+      <span class="chart-role">marks = Core episodes · off-path = time only</span>
     </div>`;
 }
 
@@ -5499,12 +5680,16 @@ function renderEmptyWorkspace(message = "Create a Project with aq project create
   element("project-state").textContent = "EMPTY WORKSPACE";
   element("project-title").textContent = "No research Projects yet";
   element("project-description").textContent = message;
-  element("decision-brief").className = "decision-brief neutral";
+  element("teaching-chip").hidden = true;
+  element("human-spine").innerHTML = "";
+  element("hero-chart").innerHTML = "";
+  element("hero-chart-title").textContent = "Verified path";
+  element("hero-chart-note").textContent = "";
+  element("decision-brief").className = "decision-brief compact neutral";
   element("decision-brief").innerHTML = `
     <header><small>Current research decision</small><span class="decision-status">NO PROJECT</span></header>
     <h2>Research workspace is ready</h2>
-    <p>Create a bounded Project and fixed Study before interpreting any evidence.</p>
-    <footer><span><small>Next investigation</small><b>${escapeHtml(message)}</b></span><code>LOCAL / READ ONLY</code></footer>`;
+    <p>Create a bounded Project and fixed Study before interpreting any evidence.</p>`;
   element("scoreboard").innerHTML = ["Projects", "Studies", "Runs", "Sessions"]
     .map(
       (label) => `
@@ -5607,7 +5792,9 @@ function render() {
       ? "One research question tested through predictive signal, costed portfolio, and adaptive-policy evidence."
       : "No Project description recorded.");
   document.title = `${project.name} — AutoQuant Studio`;
+  renderTeachingChip(project);
   renderDecisionBrief(project);
+  renderHumanSpine(project);
   renderResearchAgenda(project);
   renderExternalHoldout(project);
   renderScoreboard(project);
@@ -5621,6 +5808,7 @@ function render() {
   renderFactorExplorer(project);
   renderPortfolioExplorer(project);
   renderRlExplorer(project);
+  renderHeroChart(project);
   renderSessions(project);
   renderDecisionMatrix(project);
   renderTrajectory(project);

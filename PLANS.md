@@ -18,11 +18,17 @@ invariants live in `docs/design/`.
 
 ## Active plans
 
-None.
+| Plan | Outcome | Updated |
+| --- | --- | --- |
+| [[plans/studio-human-first-viewport]] | Make Studio's first viewport a human result page: identity, comparable validation metrics, and the focused verified chart before folded Agent contract prose. | 2026-08-20 |
+| [[plans/studio-tanstack-desk]] | Sibling TanStack Start desk: Query snapshot, Table+Virtual Run ledger, Charts scatter of original Run rows. | 2026-08-19 |
+
 
 ## Proposed plans
 
 None.
+
+
 
 ## Paused plans
 

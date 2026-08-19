@@ -519,10 +519,101 @@ main > div[id] {
 
 .hero-heading {
   display: grid;
-  grid-template-columns: minmax(250px, 0.75fr) minmax(430px, 1.25fr);
+  grid-template-columns: minmax(280px, 1.15fr) minmax(280px, 0.85fr);
   align-items: stretch;
   gap: 18px;
 }
+
+.hero-copy .eyebrow,
+.hero-copy .teaching-chip {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.teaching-chip {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border: 1px solid rgb(223 181 100 / 45%);
+  color: var(--amber);
+  font: 6px var(--mono);
+  letter-spacing: 0.12em;
+}
+
+.human-spine {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  background: #0d100c;
+}
+
+.human-spine li {
+  min-width: 0;
+  padding: 10px 12px;
+  border-left: 1px solid var(--line);
+}
+
+.human-spine li:first-child {
+  border-left: 0;
+}
+
+.human-spine small {
+  display: block;
+  color: var(--acid);
+  font: 6px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.human-spine span {
+  display: block;
+  margin-top: 5px;
+  color: #c8cbbf;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.hero-chart-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+}
+
+.hero-chart {
+  min-height: 180px;
+  padding: 8px 10px 12px;
+}
+
+.hero-chart .factor-svg,
+.hero-chart svg {
+  width: 100%;
+  height: auto;
+}
+
+.decision-contract {
+  margin-top: 8px;
+}
+
+.decision-contract summary {
+  cursor: pointer;
+  color: var(--faint);
+  font: 6px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.decision-contract p,
+.decision-contract code {
+  display: block;
+  margin-top: 6px;
+  color: #9da396;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
 
 .hero-copy {
   align-self: center;
@@ -4798,6 +4889,22 @@ main > div[id] {
   vector-effect: non-scaling-stroke;
 }
 
+.episode-mark {
+  stroke: none;
+}
+
+.episode-mark.entry {
+  fill: var(--acid);
+}
+
+.episode-mark.exit {
+  fill: var(--red);
+}
+
+.episode-mark.off-path {
+  fill-opacity: 0.55;
+}
+
 .turnover-bar {
   fill: #4a5044;
 }
@@ -4865,6 +4972,21 @@ main > div[id] {
 .chart-legend i.turnover {
   height: 6px;
   background: rgb(199 243 109 / 58%);
+}
+
+.chart-legend i.episode-entry,
+.chart-legend i.episode-exit {
+  width: 8px;
+  height: 8px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.chart-legend i.episode-entry {
+  background: var(--acid);
+}
+
+.chart-legend i.episode-exit {
+  background: var(--red);
 }
 
 .chart-legend .chart-role {
@@ -6420,6 +6542,19 @@ main > div[id] {
   .hero-heading {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .human-spine {
+    grid-template-columns: 1fr;
+  }
+
+  .human-spine li {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .human-spine li:first-child {
+    border-top: 0;
   }
 
   .mandate-strip {

@@ -1,0 +1,13 @@
+[project]
+name = "autoquant-stitch-sandbox"
+version = "0.0.1"
+description = "Untrusted engine sidecar sandbox. Not AutoQuant Core."
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+akquant = [
+    "akquant",
+]

@@ -42,6 +42,10 @@ Binding `--host` to a non-loopback address is an explicit operator decision.
 
 The first viewport prioritizes:
 
+- a three-line human spine — decision, strategy, factor — in the browser
+  locale (`zh*` or English), using only Core-projected validation numbers;
+- the focused lane's already-verified chart sample; Agent contract prose
+  stays behind a details control;
 - every discovered Project and its verification state;
 - each Study's explicit request and single prior-Run evidence binding, and the
   terminal continuation selected by the same Core Agent Work Brief used by
@@ -67,7 +71,8 @@ The first viewport prioritizes:
   attribution reconciliation, turnover, cost stress, and contextual liquidity
   capacity;
 - the latest successful Portfolio Run's verified full-history growth,
-  drawdown, exposure, turnover/cost path, current historical target/executed
+  drawdown, mechanical episode entry/exit marks from Core lifecycle rows,
+  exposure, turnover/cost path, current historical target/executed
   book, pre/post risk-governor targets and covariance forecast, recent
   mechanical transitions, final-book compliance and risk-only overrides,
   validation/test attribution, causal 1%/5%

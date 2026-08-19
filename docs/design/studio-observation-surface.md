@@ -119,18 +119,29 @@ sniffing and framing, and avoid cross-origin access. Binding to a non-loopback
 address is an explicit operator choice and V1 has no authentication.
 
 ## Presentation priorities
-
 The first viewport answers:
 
-1. Which research Projects exist?
-2. Which Sessions are active, and what is each current leader?
-3. Are external Researchers running, stopped, failed, or budget-exhausted?
-4. Which hypotheses were kept, reverted, or crashed?
-5. What did the caller ask, is its dataset content-locked, and are the lane
+1. What investment decision does this desk support, and is it open or closed?
+2. Did the mechanical strategy preserve any edge after cost?
+3. Does the factor have validation predictive association?
+4. Which research Projects exist?
+5. Which Sessions are active, and what is each current leader?
+6. Are external Researchers running, stopped, failed, or budget-exhausted?
+7. Which hypotheses were kept, reverted, or crashed?
+8. What did the caller ask, is its dataset content-locked, and are the lane
    Reports and Project Dossier ready?
-6. What exact headless command advances or inspects the work?
-7. What verified evidence changed most recently?
+9. What exact headless command advances or inspects the work?
+10. What verified evidence changed most recently?
 
+The human spine and hero chart format Core-projected lane metrics and explorer
+paths only. Portfolio growth/drawdown may overlay mechanical episode entry and
+exit timestamps from `positionLifecycle.recentEpisodes`. A mark sits on the
+sampled net path only when the timestamp matches a Core path point; otherwise
+it is a time-axis tick. The browser must not interpolate growth or invent
+trades. Browser locale may translate labels and the three sentences; it
+must not translate identifiers or invent numbers. `sample-research-desk` may
+show a teaching-fixture chip from its checked-in Project id. Object counts
+must not lead a Program scoreboard.
 The visual system is a dense quant research desk rather than a generic admin
 dashboard or a static report. The persistent rail names the current
 Workspace → Project → Study → Run context and provides section navigation
